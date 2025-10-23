@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рисунок сердца на Canvas</title>
+    <style>
+        /* Устанавливаем черный фон для всей страницы, как в коде Python */
+        body {
+            background-color: black;
+            display: flex; /* Для центрирования канваса */
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Скрываем полосы прокрутки */
+        }
+        canvas {
+            border: 1px solid #333; /* Необязательная рамка для отладки */
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="heartCanvas" width="500" height="500"></canvas>
+
+    <script>
+        // Получаем элемент canvas и его 2D-контекст для рисования
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Размеры канваса
+        const width = canvas.width;
+        const height = canvas.height;
+
+        // Определяем функции для параметрических уравнений сердца
+        // Параметрические уравнения, которые Вы предоставили:
+        // x = 15 * sin(k)^3
+        // y = 12 * cos(k) - 5 * cos(2k) - 2 * cos(3k) - cos(4k)
+
+        function heartX(k) {
+            // В JavaScript Math.sin() - это синус, Math.pow(x, y) - это возведение в степень
+            return 15 * Math.pow(Math.sin(k), 3);
+        }
+
+        function heartY(k) {
+            // Math.cos() - это косинус
+            return 12 * Math.cos(k) - 5 * Math.cos(2 * k) - 2 * Math.cos(3 * k) - Math.cos(4 * k);
+        }
+
+        // Параметры рисования
+        const scale = 18; // Масштабирующий коэффициент, немного изменен от Вашего "20" для лучшего вида
+        const totalPoints = 600; // Количество точек для прорисовки (аналог Вашего "6000", но меньше для скорости)
+        const animationSpeed = 0.05; // Скорость анимации (шаг приращения параметра 'k')
+        let k = 0; // Начальное значение параметра
+
+        // Перемещаем начало координат в центр канваса
+        ctx.translate(width / 2, height / 2);
+
+        // Устанавливаем стиль линии
+        ctx.strokeStyle = "red"; // Цвет линии - красный
+        ctx.lineWidth = 1.5; // Толщина линии
+
+        // Основная функция для рисования
+        function drawHeart() {
+            // Очищаем канвас, если нужно перерисовать (для анимации)
+            ctx.clearRect(-width / 2, -height / 2, width, height);
+
+            // Начинаем новый путь
+            ctx.beginPath();
+
+            // Рассчитываем и перемещаемся к первой точке
+            let x0 = heartX(k) * scale;
+            let y0 = -heartY(k) * scale; // Инвертируем Y, так как ось Y в canvas направлена вниз
+            ctx.moveTo(x0, y0);
+
+            // Рисуем остальные точки
+            for (let i = 1; i <= totalPoints; i++) {
+                // Параметр 'k' изменяется в диапазоне от 0 до 2*Math.PI (полный круг)
+                // Наша формула требует более широкий диапазон для полной фигуры
+                let current_k = k + (i / totalPoints) * (20 * Math.PI); // Пройдем 10 полных кругов
+                let x = heartX(current_k) * scale;
+                let y = -heartY(current_k) * scale; // Инвертируем Y
+
+                // Соединяем текущую точку с предыдущей
+                ctx.lineTo(x, y);
+            }
+
+            // Заканчиваем рисование пути
+            ctx.stroke();
+
+            // Если хотите, можно добавить "финальный" переход в (0,0) как в Вашем коде (goto (0,0))
+            // Это соединит последнюю точку кривой с центром
+            // ctx.lineTo(0, 0);
+            // ctx.stroke(); // Перерисовываем с линией к центру
+
+            // Обновляем параметр 'k' для следующего кадра, если хотим анимацию
+            // k += animationSpeed;
+            // if (k > 2 * Math.PI) k = 0; // Сбрасываем 'k' для циклической анимации
+
+            // Запрашиваем следующий кадр анимации
+            // requestAnimationFrame(drawHeart);
+        }
+
+        // Вызываем функцию рисования один раз (без анимации)
+        drawHeart();
+
+        // Если Вы хотите анимацию (постепенное "начертание" сердца), 
+        // закомментируйте строку 'drawHeart();' выше и раскомментируйте 'requestAnimationFrame(drawHeart);' внутри функции 'drawHeart' 
+        // и последнюю строку ниже:
+
+        // requestAnimationFrame(drawHeart); 
+    </script>
+
+</body>
+</html>
